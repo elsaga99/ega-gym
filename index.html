@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGA Gym Routine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0F0F0E; color: #E8E2D9; font-family: 'Courier New', monospace; min-height: 100vh; }
+
+  .header { padding: 24px 20px 0; border-bottom: 1px solid #2A2A28; padding-bottom: 20px; }
+  .label { font-size: 9px; letter-spacing: 0.25em; color: #4A4A42; text-transform: uppercase; margin-bottom: 4px; }
+  .title { font-size: 20px; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .subtitle { font-size: 10px; color: #4A4A42; margin-bottom: 16px; }
+
+  .tabs { display: flex; gap: 8px; }
+  .tab { padding: 8px 16px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; border: 1px solid #2A2A28; background: transparent; color: #6B6B60; transition: all 0.2s; font-family: 'Courier New', monospace; }
+  .tab.active-a { background: #C8A882; color: #0F0F0E; border-color: #C8A882; }
+  .tab.active-b { background: #A8B8C8; color: #0F0F0E; border-color: #A8B8C8; }
+  .tab.active-c { background: #B8C8A8; color: #0F0F0E; border-color: #B8C8A8; }
+
+  .content { padding: 24px 20px; }
+
+  .dia-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .tag { font-size: 9px; letter-spacing: 0.2em; padding: 4px 10px; text-transform: uppercase; color: #0F0F0E; }
+  .tag-a { background: #C8A882; }
+  .tag-b { background: #A8B8C8; }
+  .tag-c { background: #B8C8A8; }
+  .enfasis { font-size: 14px; color: #C8C0B0; }
+
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .progress-bar { flex: 1; height: 3px; background: #2A2A28; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; transition: width 0.3s ease; }
+  .progress-fill-a { background: #C8A882; }
+  .progress-fill-b { background: #A8B8C8; }
+  .progress-fill-c { background: #B8C8A8; }
+  .progress-count { font-size: 11px; min-width: 40px; }
+  .count-a { color: #C8A882; }
+  .count-b { color: #A8B8C8; }
+  .count-c { color: #B8C8A8; }
+
+  .section-title { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase; padding-bottom: 6px; margin-bottom: 8px; }
+  .section-title-cal { color: #C8A882; border-bottom: 1px solid #C8A88230; }
+  .section-title-fue { color: #A8B8C8; border-bottom: 1px solid #A8B8C830; }
+  .section-title-car { color: #B8C8A8; border-bottom: 1px solid #B8C8A830; }
+  .section-title-rec { color: #C8A8B8; border-bottom: 1px solid #C8A8B830; }
+  .section { margin-bottom: 20px; }
+
+  .item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #1A1A18; cursor: pointer; transition: opacity 0.2s; }
+  .item.done { opacity: 0.4; }
+  .checkbox { width: 20px; height: 20px; border: 1px solid #3A3A32; background: transparent; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+  .checkbox.checked-a { background: #C8A882; border-color: #C8A882; }
+  .checkbox.checked-b { background: #A8B8C8; border-color: #A8B8C8; }
+  .checkbox.checked-c { background: #B8C8A8; border-color: #B8C8A8; }
+  .checkmark { font-size: 11px; color: #0F0F0E; font-weight: bold; display: none; }
+  .checkmark.show { display: block; }
+  .item-name { font-size: 13px; color: #C8C0B0; }
+  .item-name.tachado { text-decoration: line-through; color: #4A4A42; }
+  .item-detail { font-size: 10px; color: #4A4A42; margin-top: 2px; }
+
+  .tip-box { padding: 14px 16px; margin-top: 4px; }
+  .tip-box-a { background: #1A1A18; border: 1px solid #C8A88230; }
+  .tip-box-b { background: #1A1A18; border: 1px solid #A8B8C830; }
+  .tip-box-c { background: #1A1A18; border: 1px solid #B8C8A830; }
+  .tip-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 6px; }
+  .tip-label-a { color: #C8A882; }
+  .tip-label-b { color: #A8B8C8; }
+  .tip-label-c { color: #B8C8A8; }
+  .tip-text { font-size: 12px; color: #8A8070; line-height: 1.6; }
+
+  .complete-msg { text-align: center; padding: 20px 0; font-size: 13px; letter-spacing: 0.1em; }
+  .complete-a { color: #C8A882; }
+  .complete-b { color: #A8B8C8; }
+  .complete-c { color: #B8C8A8; }
+
+  .reset-btn { margin-top: 8px; width: 100%; padding: 12px; background: transparent; border: 1px solid #2A2A28; color: #4A4A42; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; font-family: 'Courier New', monospace; }
+  .reset-btn:hover { border-color: #4A4A42; }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="label">EGA — Gym Routine v2</div>
+  <div class="title">3 días / semana</div>
+  <div class="subtitle">Lun · Mar · Jue — Descanso Vie–Dom</div>
+  <div class="tabs">
+    <button class="tab active-a" onclick="setDia('a')">Día A<br><span style="font-size:8px;opacity:0.7">Lunes</span></button>
+    <button class="tab" onclick="setDia('b')">Día B<br><span style="font-size:8px;opacity:0.7">Martes</span></button>
+    <button class="tab" onclick="setDia('c')">Día C<br><span style="font-size:8px;opacity:0.7">Jueves</span></button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- DÍA A -->
+  <div id="panel-a" class="day-panel active">
+    <div class="dia-header">
+      <div class="tag tag-a">LOWER BODY</div>
+      <div class="enfasis">Pierna + Glúteo</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="prog-a" class="progress-fill progress-fill-a" style="width:0%"></div></div>
+      <div id="count-a" class="progress-count count-a">0/10</div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-cal">Calentamiento</div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Bici estacionaria</div><div class="item-detail">8 min — nivel 6–7</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-fue">Fuerza</div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Leg Press</div><div class="item-detail">3×12 — nivel 5–6 / pies al ancho de hombros</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Leg Curl sentada</div><div class="item-detail">3×12 — nivel 4–5</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Glute Master</div><div class="item-detail">3×12 c/pierna — 10–12 kg</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Romanian Deadlift</div><div class="item-detail">3×12 — mancuernas 10–12 kg c/u</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Glute Bridge con mancuerna</div><div class="item-detail">3×15 — 12–15 kg / hombros en banco</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Back Extension</div><div class="item-detail">3×15 — sin peso</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Inner Thigh (aductor)</div><div class="item-detail">3×15 — nivel 3–4</div></div></div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Outer Thigh (abductor)</div><div class="item-detail">3×15 — nivel 3–4</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-car">Cardio</div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Helix HIIT</div><div class="item-detail">20 min — 1 min fuerte / 1 min suave ×10</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-rec">Recovery</div>
+      <div class="item" onclick="toggle(this,'a')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Vapor o Sauna</div><div class="item-detail">10–15 min máx</div></div></div>
+    </div>
+    <div id="complete-a" class="complete-msg complete-a" style="display:none">✓ Sesión completa 💪</div>
+    <button class="reset-btn" onclick="reset('a')">Reiniciar</button>
+    <div class="tip-box tip-box-a" style="margin-top:16px">
+      <div class="tip-label tip-label-a">Por qué funciona</div>
+      <div class="tip-text">Glute Bridge y Romanian Deadlift con mancuernas activan glúteo profundo que las máquinas no alcanzan.</div>
+    </div>
+  </div>
+
+  <!-- DÍA B -->
+  <div id="panel-b" class="day-panel">
+    <div class="dia-header">
+      <div class="tag tag-b">UPPER BODY</div>
+      <div class="enfasis">Upper Body + Core</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="prog-b" class="progress-fill progress-fill-b" style="width:0%"></div></div>
+      <div id="count-b" class="progress-count count-b">0/11</div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-cal">Calentamiento</div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Bici estacionaria</div><div class="item-detail">8 min — nivel 6–7</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-fue">Fuerza</div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Chest Press</div><div class="item-detail">3×12 — nivel 4–5 / codos a 45°</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Pec Fly</div><div class="item-detail">3×12 — 9–11 kg / lento en la apertura</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Lat Pulldown</div><div class="item-detail">3×12 — nivel 3–4 / jala hacia el pecho</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Mid Row</div><div class="item-detail">3×12 — nivel 3–4 / codos pegados</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Shoulder Press</div><div class="item-detail">2×10–12 — nivel 1–2</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Bicep Curl mancuernas</div><div class="item-detail">3×10–12 — 6–8 kg c/u / alterna brazos</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Tricep Extension</div><div class="item-detail">3×12 — 5–7 kg / codos fijos</div></div></div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Abs en banco</div><div class="item-detail">3×20+20+20 — rectas + obl. der. + obl. izq.</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-car">Cardio</div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Caminadora inclinada</div><div class="item-detail">25 min — inclinación 8–10% / 5.5 km/h</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-rec">Recovery</div>
+      <div class="item" onclick="toggle(this,'b')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Vapor o Sauna</div><div class="item-detail">10–15 min máx</div></div></div>
+    </div>
+    <div id="complete-b" class="complete-msg complete-b" style="display:none">✓ Sesión completa 💪</div>
+    <button class="reset-btn" onclick="reset('b')">Reiniciar</button>
+    <div class="tip-box tip-box-b" style="margin-top:16px">
+      <div class="tip-label tip-label-b">Por qué funciona</div>
+      <div class="tip-text">Mid Row equilibra la espalda. Mancuernas en bíceps dan mayor rango de movimiento que la máquina.</div>
+    </div>
+  </div>
+
+  <!-- DÍA C -->
+  <div id="panel-c" class="day-panel">
+    <div class="dia-header">
+      <div class="tag tag-c">FULL BODY</div>
+      <div class="enfasis">Full Body + Cardio fuerte</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="prog-c" class="progress-fill progress-fill-c" style="width:0%"></div></div>
+      <div id="count-c" class="progress-count count-c">0/10</div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-cal">Calentamiento</div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Escalera o Helix</div><div class="item-detail">10 min — nivel 6–8</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-fue">Fuerza</div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Leg Press</div><div class="item-detail">3×15 — nivel 4–5 / más reps menos peso</div></div></div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Glute Master</div><div class="item-detail">3×12 c/pierna — 10–12 kg</div></div></div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Sentadilla sumo con mancuerna</div><div class="item-detail">3×15 — 15–20 kg / pies abiertos</div></div></div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Lat Pulldown</div><div class="item-detail">3×12 — nivel 3–4</div></div></div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Chest Press</div><div class="item-detail">2×15 — nivel 3 / peso menor más reps</div></div></div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Remo con mancuerna</div><div class="item-detail">3×12 c/lado — 8–10 kg / apoyo en banco</div></div></div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Hoist Crunch</div><div class="item-detail">3×20+20+20 — 14 kg</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-car">Cardio</div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Bici HIIT</div><div class="item-detail">20 min — 1 min nivel 12–14 / 1 min nivel 6 ×10</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title section-title-rec">Recovery</div>
+      <div class="item" onclick="toggle(this,'c')"><div class="checkbox"><span class="checkmark">✓</span></div><div><div class="item-name">Vapor o Sauna</div><div class="item-detail">10–15 min máx</div></div></div>
+    </div>
+    <div id="complete-c" class="complete-msg complete-c" style="display:none">✓ Sesión completa 💪</div>
+    <button class="reset-btn" onclick="reset('c')">Reiniciar</button>
+    <div class="tip-box tip-box-c" style="margin-top:16px">
+      <div class="tip-label tip-label-c">Por qué funciona</div>
+      <div class="tip-text">Sentadilla sumo activa glúteo e isquio desde otro ángulo. Día C es el de mayor quema calórica total.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const counts = { a: 0, b: 0, c: 0 };
+  const totals = { a: 10, b: 11, c: 10 };
+  let diaActivo = 'a';
+
+  function setDia(dia) {
+    diaActivo = dia;
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + dia).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+      t.className = 'tab';
+    });
+    const tabs = document.querySelectorAll('.tab');
+    const idx = ['a','b','c'].indexOf(dia);
+    tabs[idx].classList.add('active-' + dia);
+  }
+
+  function toggle(el, dia) {
+    const cb = el.querySelector('.checkbox');
+    const name = el.querySelector('.item-name');
+    const mark = el.querySelector('.checkmark');
+    const isDone = cb.classList.contains('checked-' + dia);
+
+    if (isDone) {
+      cb.classList.remove('checked-' + dia);
+      mark.classList.remove('show');
+      el.classList.remove('done');
+      name.classList.remove('tachado');
+      counts[dia]--;
+    } else {
+      cb.classList.add('checked-' + dia);
+      mark.classList.add('show');
+      el.classList.add('done');
+      name.classList.add('tachado');
+      counts[dia]++;
+    }
+    updateProgress(dia);
+  }
+
+  function updateProgress(dia) {
+    const pct = Math.round((counts[dia] / totals[dia]) * 100);
+    document.getElementById('prog-' + dia).style.width = pct + '%';
+    document.getElementById('count-' + dia).textContent = counts[dia] + '/' + totals[dia];
+    document.getElementById('complete-' + dia).style.display = counts[dia] === totals[dia] ? 'block' : 'none';
+  }
+
+  function reset(dia) {
+    counts[dia] = 0;
+    const panel = document.getElementById('panel-' + dia);
+    panel.querySelectorAll('.item').forEach(el => {
+      el.classList.remove('done');
+      el.querySelector('.checkbox').classList.remove('checked-' + dia);
+      el.querySelector('.checkmark').classList.remove('show');
+      el.querySelector('.item-name').classList.remove('tachado');
+    });
+    updateProgress(dia);
+  }
+</script>
+</body>
+</html>
